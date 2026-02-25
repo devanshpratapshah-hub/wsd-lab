@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pet Care Management</title>
+</head>
+<body>
+
+<h2>🐾 Pet Care System</h2>
+
+<button onclick="loadPets()">View Pets</button>
+<ul id="petList"></ul>
+
+<h3>Add New Pet</h3>
+
+<input type="text" id="petName" placeholder="Pet Name">
+<input type="text" id="type" placeholder="Pet Type (Dog/Cat)">
+<input type="text" id="owner" placeholder="Owner Name">
+<button onclick="addPet()">Add Pet</button>
+
+<script>
+
+function loadPets() {
+    fetch('/readPets')
+    .then(response => response.json())
+    .then(data => {
+
+        const list = document.getElementById('petList');
+        list.innerHTML = '';
+
+        data.forEach(pet => {
+            const li = document.createElement('li');
+            li.textContent = pet.petName + " (" + pet.type + ") - Owner: " + pet.owner;
+            list.appendChild(li);
+        });
+    });
+}
+
+function addPet() {
+
+    const petName = document.getElementById('petName').value;
+    const type = document.getElementById('type').value;
+    const owner = document.getElementById('owner').value;
+
+    const newPet = {
+        id: Date.now(),
+        petName: petName,
+        type: type,
+        owner: owner
+    };
+
+    fetch('/addPet', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(newPet)
+    })
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadPets();   
+    });
+}
+
+</script>
+
+</body>
+</html>
